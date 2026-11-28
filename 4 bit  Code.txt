@@ -1,0 +1,138 @@
+Design Code :
+// Code your design here
+
+module alu_4bit (
+    input [3:0] A,
+    input [3:0] B,
+    input [2:0] S,
+    output reg [3:0] Y,
+    output reg Carry
+);
+
+reg [4:0] temp;
+
+always @(*) begin
+
+    Y = 4'b0000;
+    Carry = 1'b0;
+    temp = 5'b00000;
+
+    case (S)
+
+        // Addition
+        3'b000: begin
+            temp = {1'b0,A} + {1'b0,B};
+            Y = temp[3:0];
+            Carry = temp[4];
+        end
+
+        // Subtraction
+        3'b001: begin
+            temp = {1'b0,A} - {1'b0,B};
+            Y = temp[3:0];
+            Carry = (A < B);
+        end
+
+        // AND
+        3'b010: Y = A & B;
+
+        // OR
+        3'b011: Y = A | B;
+
+        // XOR
+        3'b100: Y = A ^ B;
+
+        // NOT
+        3'b101: Y = ~A;
+
+        // NAND
+        3'b110: Y = ~(A & B);
+
+        // NOR
+        3'b111: Y = ~(A | B);
+
+        default: begin
+            Y = 4'b0000;
+            Carry = 1'b0;
+        end
+
+    endcase
+end
+
+endmodule
+
+
+
+
+
+Test bench Code:
+
+           // Code your testbench here
+// or browse Examples
+
+
+module alu_4bit_tb;
+
+reg [3:0] A, B;
+reg [2:0] S;
+
+wire [3:0] Y;
+wire Carry;
+
+alu_4bit uut (
+    .A(A),
+    .B(B),
+    .S(S),
+    .Y(Y),
+    .Carry(Carry)
+);
+
+initial begin
+
+    $dumpfile("alu_4bit.vcd");
+    $dumpvars(0, alu_4bit_tb);
+
+    A = 4'b1010;
+    B = 4'b0101;
+
+    $display("4 BIT ALU SIMULATION");
+
+    S = 3'b000;
+    #10;
+    $display("ADD  : Y=%b Carry=%b", Y, Carry);
+
+    S = 3'b001;
+    #10;
+    $display("SUB  : Y=%b Borrow=%b", Y, Carry);
+
+    S = 3'b010;
+    #10;
+    $display("AND  : Y=%b", Y);
+
+    S = 3'b011;
+    #10;
+    $display("OR   : Y=%b", Y);
+
+    S = 3'b100;
+    #10;
+    $display("XOR  : Y=%b", Y);
+
+    S = 3'b101;
+    #10;
+    $display("NOT  : Y=%b", Y);
+
+    S = 3'b110;
+    #10;
+    $display("NAND : Y=%b", Y);
+
+    S = 3'b111;
+    #10;
+    $display("NOR  : Y=%b", Y);
+
+    $display("SIMULATION COMPLETED");
+
+    $finish;
+end
+
+endmodule
+
